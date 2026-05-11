@@ -1,0 +1,13 @@
+# Supabase local dev: https://supabase.com/docs/guides/cli
+# Run: npx supabase start
+
+project_id = "saas-stop-affiliate"
+
+[api]
+enabled = true
+
+[db]
+major_version = 15
+
+[studio]
+enabled = true
