@@ -1,7 +1,17 @@
+/** Public site base (no trailing slash). Uses Vite env on Netlify builds; falls back to current origin in the browser. */
+export function getPublicSiteUrl() {
+  const fromEnv = import.meta.env.VITE_PUBLIC_SITE_URL
+  if (fromEnv) return String(fromEnv).replace(/\/$/, '')
+  if (typeof window !== 'undefined' && window.location?.origin) return window.location.origin
+  return 'http://localhost:5173'
+}
+
 export const site = {
   name: 'ToolPulse',
   tagline: 'Curated AI & SaaS',
-  url: 'https://toolpulse.netlify.app',
+  get url() {
+    return getPublicSiteUrl()
+  },
 }
 
 export const navLinks = [

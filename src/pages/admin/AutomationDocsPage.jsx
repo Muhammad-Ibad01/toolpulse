@@ -43,6 +43,11 @@ export default function AutomationDocsPage() {
         <li>
           <code>import_products_json</code> — payload <code>{`{ "products": [ {...}, ... ] }`}</code>
         </li>
+        <li>
+          <code>upsert_app_settings</code> — payload{' '}
+          <code>{`{ "key": "affiliate_defaults", "value": { "conversion_rate": 0.02 } }`}</code> (global funnel
+          assumptions)
+        </li>
       </ul>
       <p className="text-sm text-slate-600 dark:text-slate-400">
         For production, restrict CORS origins and rotate secrets. Prefer calling from a trusted worker, not a public

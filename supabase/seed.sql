@@ -85,7 +85,7 @@ values
     'ToolPulse — Curated AI & SaaS picks',
     'Independent reviews and comparisons for AI tools and productivity software.',
     array['AI tools', 'SaaS reviews', 'affiliate'],
-    'https://toolpulse.netlify.app/'
+    'https://YOUR_SITE.netlify.app/'
   )
 on conflict (entity_type, entity_id) do update set
   meta_title = excluded.meta_title,

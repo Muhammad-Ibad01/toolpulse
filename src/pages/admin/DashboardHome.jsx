@@ -10,7 +10,14 @@ import {
   YAxis,
 } from 'recharts'
 import { MousePointerClick, Package, Sparkles, Wallet } from 'lucide-react'
-import { supabase } from '../../lib/supabaseClient'
+import { supabase, isSupabaseConfigured } from '../../lib/supabaseClient'
+import {
+  fetchClickBasedEarnings,
+  fetchClicksDaily,
+  fetchDashboardStats,
+  fetchTopPages,
+  fetchTopProducts,
+} from '../../services/analyticsService'
 import { formatMoney } from '../../utils/commissionCalculator'
 
 function StatCard({ title, value, sub, icon: Icon }) {
@@ -45,17 +52,23 @@ export default function DashboardHome() {
   const [series, setSeries] = useState([])
   const [topProducts, setTopProducts] = useState([])
   const [topPages, setTopPages] = useState([])
+  const [clickEarnings, setClickEarnings] = useState(null)
   const [err, setErr] = useState('')
 
   useEffect(() => {
     let cancelled = false
     async function load() {
       setErr('')
-      const [s, d, tp, pg] = await Promise.all([
-        supabase.rpc('dashboard_stats'),
-        supabase.rpc('dashboard_clicks_daily', { p_days: 30 }),
-        supabase.rpc('dashboard_top_products', { p_limit: 6 }),
-        supabase.rpc('dashboard_top_pages', { p_limit: 6 }),
+      if (!isSupabaseConfigured || !supabase) {
+        setErr('Supabase is not configured.')
+        return
+      }
+      const [s, d, tp, pg, ce] = await Promise.all([
+        fetchDashboardStats(),
+        fetchClicksDaily(30),
+        fetchTopProducts(6),
+        fetchTopPages(6),
+        fetchClickBasedEarnings(30),
       ])
       if (cancelled) return
       if (s.error) setErr(s.error.message)
@@ -63,6 +76,7 @@ export default function DashboardHome() {
       setSeries(Array.isArray(d.data) ? d.data : [])
       setTopProducts(Array.isArray(tp.data) ? tp.data : [])
       setTopPages(Array.isArray(pg.data) ? pg.data : [])
+      setClickEarnings(ce.error ? null : ce.data ?? null)
     }
     load()
     return () => {
@@ -118,6 +132,29 @@ export default function DashboardHome() {
           icon={Package}
         />
       </div>
+
+      {clickEarnings ? (
+        <div className="grid gap-4 sm:grid-cols-3">
+          <StatCard
+            title="Click-based est. (30d)"
+            value={formatMoney(clickEarnings.estimated_earnings_period ?? 0)}
+            sub={`Conv. ${((clickEarnings.conversion_rate ?? 0) * 100).toFixed(2)}% · ${clickEarnings.period_clicks ?? 0} clicks`}
+            icon={Wallet}
+          />
+          <StatCard
+            title="Click-based est. (month)"
+            value={formatMoney(clickEarnings.estimated_earnings_month ?? 0)}
+            sub={`${clickEarnings.monthly_clicks ?? 0} clicks MTD`}
+            icon={Sparkles}
+          />
+          <StatCard
+            title="Click-based est. (today UTC)"
+            value={formatMoney(clickEarnings.estimated_earnings_today ?? 0)}
+            sub={`${clickEarnings.daily_clicks ?? 0} clicks today`}
+            icon={MousePointerClick}
+          />
+        </div>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-5">
         <motion.div

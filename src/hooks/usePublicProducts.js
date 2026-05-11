@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { products as staticProducts } from '../data/siteContent'
-import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
+import { isSupabaseConfigured } from '../lib/supabaseClient'
+import { fetchPublicProducts } from '../services/productsService'
 
 function mapRow(p) {
   const code = p.affiliate_link_code
+  const stableId = p.slug || p.id || p.title
   return {
-    id: p.slug,
+    id: stableId,
     name: p.title,
     category: p.category_name || 'General',
     description: p.short_description || p.description || '',
@@ -26,18 +28,21 @@ export function usePublicProducts() {
   const [remote, setRemote] = useState([])
   const [loading, setLoading] = useState(!!isSupabaseConfigured)
   const [usedRemote, setUsedRemote] = useState(false)
+  const [error, setError] = useState(null)
 
   useEffect(() => {
     let cancelled = false
     async function run() {
-      if (!isSupabaseConfigured || !supabase) {
+      if (!isSupabaseConfigured) {
         setLoading(false)
         return
       }
-      const { data, error } = await supabase.rpc('list_public_products')
+      setError(null)
+      const { data, error: fetchError } = await fetchPublicProducts()
       if (cancelled) return
-      if (error) {
-        console.warn('[usePublicProducts]', error.message)
+      if (fetchError) {
+        console.warn('[usePublicProducts]', fetchError.message)
+        setError(fetchError.message)
         setLoading(false)
         return
       }
@@ -59,5 +64,10 @@ export function usePublicProducts() {
     return staticProducts
   }, [remote, usedRemote])
 
-  return { products, loading, source: usedRemote ? 'supabase' : 'static' }
+  return {
+    products,
+    loading,
+    error,
+    source: usedRemote ? 'supabase' : 'static',
+  }
 }

@@ -1,9 +1,11 @@
 /**
  * Estimated affiliate earnings (platforms rarely expose real-time commission APIs).
  *
- * Edit these helpers as your business rules evolve — keep logic in one place
- * so dashboards, CSV exports, and AI agents stay consistent.
+ * Default conversion (2%) matches `app_settings.affiliate_defaults` until you change it in Admin → Settings.
  */
+
+/** Global default when DB value is unavailable (keep in sync with migration seed). */
+export const DEFAULT_CONVERSION_RATE = 0.02
 
 /** Core formula: price × (commission% / 100) × estimated sales count */
 export function estimateEarnings({
@@ -18,16 +20,18 @@ export function estimateEarnings({
 }
 
 /**
- * Optional click-based projection (tune assumptions for your funnel).
- * Example: assume 1% of monthly clicks convert to paid orders at `priceNumeric`.
+ * Click-based projection: orders ≈ clicks × conversion_rate;
+ * commission = orders × price × (commission% / 100).
  */
 export function estimateFromClicks({
-  clicks30d = 0,
+  clicks = 0,
   priceNumeric = 0,
   commissionPercent = 0,
-  assumedConversionRate = 0.01,
+  conversionRate = DEFAULT_CONVERSION_RATE,
 }) {
-  const orders = (Number(clicks30d) || 0) * assumedConversionRate
+  const c = Number(clicks) || 0
+  const conv = Number(conversionRate) || 0
+  const orders = c * conv
   return estimateEarnings({
     priceNumeric,
     commissionPercent,

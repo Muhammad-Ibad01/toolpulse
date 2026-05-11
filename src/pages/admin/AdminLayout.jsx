@@ -1,10 +1,19 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import AdminSidebar from '../../components/admin/AdminSidebar'
 import AdminTopBar from '../../components/admin/AdminTopBar'
+import SeoHead from '../../components/seo/SeoHead'
 import { ADMIN_NAV } from '../../config/adminNav'
 import { useAuthStore } from '../../store/authStore'
+
+function AdminRouteFallback() {
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center">
+      <div className="h-9 w-9 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+    </div>
+  )
+}
 
 export default function AdminLayout() {
   const [mobileNav, setMobileNav] = useState(false)
@@ -14,6 +23,12 @@ export default function AdminLayout() {
     <div
       className={`min-h-dvh bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 ${theme === 'dark' ? 'dark' : ''}`}
     >
+      <SeoHead
+        title="Admin — ToolPulse"
+        description="Affiliate catalog, analytics, and content management."
+        canonicalPath="/admin"
+        noIndex
+      />
       <div className="flex min-h-dvh">
         <AdminSidebar />
         <AnimatePresence>
@@ -61,7 +76,9 @@ export default function AdminLayout() {
         <div className="flex min-w-0 flex-1 flex-col">
           <AdminTopBar onMenu={() => setMobileNav(true)} />
           <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
-            <Outlet />
+            <Suspense fallback={<AdminRouteFallback />}>
+              <Outlet />
+            </Suspense>
           </div>
         </div>
       </div>

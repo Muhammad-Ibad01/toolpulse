@@ -7,6 +7,7 @@ import {
   LineChart,
   Link2,
   Package,
+  Percent,
   Search,
   Wrench,
 } from 'lucide-react'
@@ -21,5 +22,6 @@ export const ADMIN_NAV = [
   { to: '/admin/media', label: 'Media', icon: ImageIcon },
   { to: '/admin/analytics', label: 'Analytics', icon: LineChart },
   { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
+  { to: '/admin/settings', label: 'Affiliate settings', icon: Percent },
   { to: '/admin/automation', label: 'Automation API', icon: Wrench },
 ]

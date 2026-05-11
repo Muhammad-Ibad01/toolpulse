@@ -101,6 +101,20 @@ Deno.serve(async (req) => {
         if (error) throw error
         return json({ ok: true, count: data?.length ?? rows.length })
       }
+      case 'upsert_app_settings': {
+        const key = String(payload.key ?? '')
+        const value = payload.value as Record<string, unknown>
+        if (!key || typeof value !== 'object' || value === null) {
+          throw new Error('key_and_value_object_required')
+        }
+        const { data, error } = await supabase
+          .from('app_settings')
+          .upsert({ key, value }, { onConflict: 'key' })
+          .select()
+          .single()
+        if (error) throw error
+        return json({ ok: true, row: data })
+      }
       default:
         return new Response(
           JSON.stringify({
@@ -111,6 +125,7 @@ Deno.serve(async (req) => {
               'upsert_seo',
               'upsert_affiliate_link',
               'import_products_json',
+              'upsert_app_settings',
             ],
           }),
           { status: 400, headers: { ...cors, 'Content-Type': 'application/json' } },
