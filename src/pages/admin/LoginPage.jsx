@@ -1,14 +1,24 @@
 import { useState } from 'react'
-import { Link, Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuthStore } from '../../store/authStore'
 import { isSupabaseConfigured } from '../../lib/supabaseClient'
 
+function Spinner() {
+  return (
+    <div className="flex min-h-dvh items-center justify-center bg-slate-950 text-slate-400">
+      <div className="h-10 w-10 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
+    </div>
+  )
+}
+
 export default function LoginPage() {
   const location = useLocation()
+  const navigate = useNavigate()
   const session = useAuthStore((s) => s.session)
   const profile = useAuthStore((s) => s.profile)
   const loading = useAuthStore((s) => s.loading)
+  const profileLoading = useAuthStore((s) => s.profileLoading)
   const signIn = useAuthStore((s) => s.signIn)
 
   const [email, setEmail] = useState('')
@@ -33,8 +43,16 @@ export default function LoginPage() {
     )
   }
 
-  if (!loading && session && profile?.role === 'admin') {
+  if (loading || (session && profileLoading)) {
+    return <Spinner />
+  }
+
+  if (session && profile?.role === 'admin') {
     return <Navigate to={from} replace />
+  }
+
+  if (session) {
+    return <Navigate to="/admin/no-access" replace />
   }
 
   async function onSubmit(e) {
@@ -43,7 +61,13 @@ export default function LoginPage() {
     setBusy(true)
     const { error: err } = await signIn(email, password)
     setBusy(false)
-    if (err) setError(err.message)
+    if (err) {
+      setError(err.message)
+      return
+    }
+    const { profile: p } = useAuthStore.getState()
+    if (p?.role === 'admin') navigate(from, { replace: true })
+    else navigate('/admin/no-access', { replace: true })
   }
 
   return (

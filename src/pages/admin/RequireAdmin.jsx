@@ -15,6 +15,7 @@ export default function RequireAdmin({ children }) {
   const session = useAuthStore((s) => s.session)
   const profile = useAuthStore((s) => s.profile)
   const loading = useAuthStore((s) => s.loading)
+  const profileLoading = useAuthStore((s) => s.profileLoading)
 
   if (!isSupabaseConfigured) {
     return <Navigate to="/admin/login" replace state={{ from: location }} />
@@ -26,12 +27,10 @@ export default function RequireAdmin({ children }) {
     return <Navigate to="/admin/login" replace state={{ from: location }} />
   }
 
-  if (profile && profile.role !== 'admin') {
-    return <Navigate to="/admin/no-access" replace />
-  }
+  if (profileLoading) return <Spinner />
 
-  if (!profile) {
-    return <Spinner />
+  if (!profile || profile.role !== 'admin') {
+    return <Navigate to="/admin/no-access" replace />
   }
 
   return children

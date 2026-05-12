@@ -166,12 +166,17 @@ export default function ProductsPage() {
                   return (
                     <tr key={r.id} className="text-slate-700 dark:text-slate-200">
                       <td className="px-4 py-3">
-                        <div className="font-medium text-slate-900 dark:text-white">
-                          {r.title}
-                        </div>
-                        <div className="text-xs text-slate-500">
-                          {r.categories?.name ?? '—'} · {r.slug}
-                        </div>
+                        <Link
+                          to={`/admin/products/${r.id}`}
+                          className="block rounded-lg outline-none ring-indigo-500/0 focus-visible:ring-2"
+                        >
+                          <div className="font-medium text-slate-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-300">
+                            {r.title}
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            {r.categories?.name ?? '—'} · {r.slug}
+                          </div>
+                        </Link>
                       </td>
                       <td className="px-4 py-3 font-mono text-xs">{linkCode}</td>
                       <td className="px-4 py-3">{formatMoney(est)}</td>

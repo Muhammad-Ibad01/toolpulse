@@ -64,7 +64,6 @@ export default function AppRoutes() {
           >
             <Route index element={<DashboardHome />} />
             <Route path="products" element={<ProductsPage />} />
-            <Route path="products/new" element={<ProductEditorPage />} />
             <Route path="products/:id" element={<ProductEditorPage />} />
             <Route path="categories" element={<CategoriesPage />} />
             <Route path="links" element={<AffiliateLinksPage />} />

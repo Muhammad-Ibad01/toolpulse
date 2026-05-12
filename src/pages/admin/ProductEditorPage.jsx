@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabaseClient'
 import { toSlug } from '../../utils/slug'
+import { isUuid } from '../../utils/uuid'
 import { estimateEarnings, formatMoney } from '../../utils/commissionCalculator'
 
 const empty = {
@@ -70,7 +71,7 @@ export default function ProductEditorPage() {
   }, [])
 
   useEffect(() => {
-    if (isNew) return
+    if (isNew || !id || !isUuid(id)) return
     let cancelled = false
     async function load() {
       const { data: p, error } = await supabase
@@ -107,6 +108,10 @@ export default function ProductEditorPage() {
       cancelled = true
     }
   }, [id, isNew])
+
+  if (!id || (!isNew && !isUuid(id))) {
+    return <Navigate to="/admin/products" replace />
+  }
 
   function set(k, v) {
     setForm((f) => ({ ...f, [k]: v }))
